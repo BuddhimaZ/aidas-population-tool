@@ -1,35 +1,26 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { Route, Routes, Navigate } from 'react-router-dom'
+import Layout from './components/Layout'
+import ProvidersPage from './pages/ProvidersPage'
+import ModelsPage from './pages/ModelsPage'
+import VoicesPage from './pages/VoicesPage'
+import BulkModelsPage from './pages/BulkModelsPage'
+import BulkVoicesPage from './pages/BulkVoicesPage'
+import './components/layout.css'
 
-function App() {
-  const [count, setCount] = useState(0)
-
+export default function App() {
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    <Routes>
+      <Route path="/" element={<Layout />}>        
+        <Route index element={<Navigate to="/providers" replace />} />
+        <Route path="providers" element={<ProvidersPage />} />
+        <Route path="models" element={<ModelsPage />} />
+        <Route path="voices" element={<VoicesPage />} />
+        <Route path="bulk">
+          <Route path="models" element={<BulkModelsPage />} />
+          <Route path="voices" element={<BulkVoicesPage />} />
+        </Route>
+        <Route path="*" element={<div className="page"><h2>Not Found</h2></div>} />
+      </Route>
+    </Routes>
   )
 }
-
-export default App
