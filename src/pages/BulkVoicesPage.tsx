@@ -210,16 +210,35 @@ export default function BulkVoicesPage() {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, maxHeight: 140, overflow: 'auto' }}>
           {voiceCapableModels.map(m => {
             const checked = selectedModelIds.includes(m._id)
+            const bg = checked ? '#1e40af' : '#f1f5f9'
+            const color = checked ? '#fff' : '#0f172a'
             return (
-              <label key={m._id} style={{ fontSize: 11, display: 'flex', gap: 4, alignItems: 'center', background: '#f1f5f9', padding: '2px 6px', borderRadius: 4 }}>
+              <label
+                key={m._id}
+                style={{
+                  fontSize: 11,
+                  display: 'flex',
+                  gap: 6,
+                  alignItems: 'center',
+                  background: bg,
+                  color,
+                  padding: '4px 8px',
+                  borderRadius: 6,
+                  cursor: 'pointer',
+                  border: checked ? '1px solid #1e3a8a' : '1px solid #cbd5e1',
+                  boxShadow: checked ? '0 0 0 1px #1e3a8a inset' : 'none'
+                }}
+              >
                 <input
                   type="checkbox"
                   checked={checked}
                   onChange={e => {
                     setSelectedModelIds(ids => e.target.checked ? [...ids, m._id] : ids.filter(id => id !== m._id))
                   }}
+                  style={{ margin: 0 }}
                 />
-                {m.name} <em style={{ fontStyle: 'normal', color: '#475569' }}>({m.type})</em>
+                <span style={{ fontWeight: 500 }}>{m.name}</span>
+                <em style={{ fontStyle: 'normal', color: checked ? 'rgba(255,255,255,0.85)' : '#475569' }}>({m.type})</em>
               </label>
             )
           })}
