@@ -24,18 +24,29 @@ const extractError = (e: unknown): ApiErrorShape => {
 // Providers
 export const listProviders = async (): Promise<PopulationProvider[]> => {
     const { data } = await api.get('/population-providers')
-    return data
+    // Defensive normalization: handle envelope or raw array
+    const arrays: unknown[] = []
+    if (Array.isArray(data)) arrays.push(data)
+    if (data && typeof data === 'object') {
+        const obj = data as Record<string, unknown>
+        if (Array.isArray(obj.providers)) arrays.push(obj.providers)
+        if (Array.isArray(obj.data)) arrays.push(obj.data)
+    }
+    const first = arrays.find(a => Array.isArray(a)) as unknown[] | undefined
+    if (!first) return []
+    return first.map(normalizeProvider).filter((p): p is PopulationProvider => !!p)
 }
-export const createProvider = async (body: Pick<PopulationProvider, 'name' | 'api_key'>) => {
+export const createProvider = async (body: Pick<PopulationProvider, 'name' | 'api_key' | 'display_name' | 'icon' | 'supported_services'>) => {
     try {
-        const { data } = await api.post('/population-providers', body)
-        return data as PopulationProvider
+        const payload = { ...body }
+        const { data } = await api.post('/population-providers', payload)
+        return normalizeProvider(data) ?? data as PopulationProvider
     } catch (e) { throw extractError(e) }
 }
-export const updateProvider = async (id: string, body: Partial<Pick<PopulationProvider, 'name' | 'api_key'>>) => {
+export const updateProvider = async (id: string, body: Partial<Pick<PopulationProvider, 'name' | 'api_key' | 'display_name' | 'icon' | 'supported_services'>>) => {
     try {
         const { data } = await api.put(`/population-providers/${id}`, body)
-        return data as PopulationProvider
+        return normalizeProvider(data) ?? data as PopulationProvider
     } catch (e) { throw extractError(e) }
 }
 export const deleteProvider = async (id: string) => {
@@ -43,6 +54,25 @@ export const deleteProvider = async (id: string) => {
         const { data } = await api.delete(`/population-providers/${id}`)
         return data as { message: string }
     } catch (e) { throw extractError(e) }
+}
+
+// Provider normalization: backend may omit optional fields or use different ordering
+function normalizeProvider(raw: unknown): PopulationProvider | null {
+    if (!raw || typeof raw !== 'object') return null
+    const r = raw as Record<string, unknown>
+    const _id = typeof r._id === 'string' ? r._id : null
+    const name = typeof r.name === 'string' ? r.name : null
+    const display_name = typeof r.display_name === 'string' ? r.display_name : (name ?? '')
+    const icon = typeof r.icon === 'string' ? r.icon : undefined
+    const api_key = typeof r.api_key === 'string' ? r.api_key : ''
+    let supported_services: string[] = []
+    if (Array.isArray(r.supported_services)) {
+        supported_services = r.supported_services.filter(s => typeof s === 'string') as string[]
+    }
+    if (_id && name) {
+        return { _id, name: name as PopulationProvider['name'], display_name, icon, api_key, supported_services: supported_services as PopulationProvider['supported_services'] }
+    }
+    return null
 }
 
 // Models

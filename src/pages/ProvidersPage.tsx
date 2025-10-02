@@ -24,7 +24,7 @@ export default function ProvidersPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['providers'] })
   })
   const updateMut = useMutation({
-    mutationFn: ({ id, body }: { id: string; body: Partial<Pick<PopulationProvider, 'name' | 'api_key'>> }) => updateProvider(id, body),
+    mutationFn: ({ id, body }: { id: string; body: Partial<Pick<PopulationProvider, 'name' | 'api_key' | 'display_name' | 'icon' | 'supported_services'>> }) => updateProvider(id, body),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['providers'] })
   })
   const deleteMut = useMutation({
@@ -54,7 +54,7 @@ export default function ProvidersPage() {
   const filtered: PopulationProvider[] = useMemo(() => {
     if (!filter.trim()) return providersArray
     const f = filter.toLowerCase()
-    return providersArray.filter((p: PopulationProvider) => p.name.toLowerCase().includes(f))
+    return providersArray.filter((p: PopulationProvider) => p.name.toLowerCase().includes(f) || (p.display_name || '').toLowerCase().includes(f))
   }, [providersArray, filter])
 
   return (
@@ -63,7 +63,7 @@ export default function ProvidersPage() {
       <div className="table-actions">
         <button type="button" className="btn" onClick={() => setEditing({ mode: 'create' })}>New Provider</button>
         <input
-          placeholder="Filter by identifier"
+          placeholder="Filter by identifier or display name"
           value={filter}
           onChange={e => setFilter(e.target.value)}
           className="w-full"
@@ -79,7 +79,10 @@ export default function ProvidersPage() {
               <tr>
                 <Th>ID</Th>
                 <Th>Identifier</Th>
+                <Th>Display Name</Th>
+                <Th>Icon</Th>
                 <Th>API Key (masked)</Th>
+                <Th>Services</Th>
                 <Th style={{ width: 140 }}>Actions</Th>
               </tr>
             </thead>
@@ -88,7 +91,10 @@ export default function ProvidersPage() {
                 <tr key={p._id}>
                   <Td mono>{p._id}</Td>
                   <Td>{p.name}</Td>
+                  <Td>{p.display_name}</Td>
+                  <Td>{p.icon ? <img src={p.icon} alt="icon" style={{ width:24, height:24, objectFit:'contain' }} /> : <span className="text-xs text-muted">—</span>}</Td>
                   <Td mono>{maskKey(p.api_key)}</Td>
+                  <Td>{p.supported_services?.length ? p.supported_services.map(s => <span key={s} className="badge model-ref">{s}</span>) : <span className="text-xs text-muted">—</span>}</Td>
                   <Td>
                     <div className="flex gap-2">
                       <button type="button" className="btn secondary" onClick={() => setEditing({ mode: 'edit', provider: p })}>Edit</button>
@@ -113,9 +119,21 @@ export default function ProvidersPage() {
           onClose={() => setEditing(null)}
           onSubmit={(vals) => {
             if (editing.mode === 'create') {
-              createMut.mutate({ name: vals.name as ApprovedProviderIdentifier, api_key: vals.api_key }, { onSuccess: () => setEditing(null) })
+              createMut.mutate({
+                name: vals.name as ApprovedProviderIdentifier,
+                api_key: vals.api_key,
+                display_name: vals.display_name,
+                icon: vals.icon || undefined,
+                supported_services: vals.supported_services as PopulationProvider['supported_services']
+              }, { onSuccess: () => setEditing(null) })
             } else if (editing.provider) {
-              updateMut.mutate({ id: editing.provider._id, body: { name: vals.name as ApprovedProviderIdentifier, api_key: vals.api_key } }, { onSuccess: () => setEditing(null) })
+              updateMut.mutate({ id: editing.provider._id, body: {
+                name: vals.name as ApprovedProviderIdentifier,
+                api_key: vals.api_key || undefined,
+                display_name: vals.display_name,
+                icon: vals.icon || undefined,
+                supported_services: vals.supported_services as PopulationProvider['supported_services']
+              } }, { onSuccess: () => setEditing(null) })
             }
           }}
           submitting={createMut.isPending || updateMut.isPending}
@@ -147,7 +165,7 @@ function isPopulationProviderLike(val: unknown): val is PopulationProvider {
 }
 const maskKey = (k: string) => k.length <= 8 ? '••••' : `${k.slice(0, 4)}…${k.slice(-2)}`
 
-interface ProviderFormValues { name: string; api_key: string }
+interface ProviderFormValues { name: string; api_key: string; display_name: string; icon: string; supported_services: string[] }
 interface ProviderModalProps {
   state: EditingState
   onClose: () => void
@@ -160,16 +178,24 @@ function ProviderModal({ state, onClose, onSubmit, submitting, errorMessage }: P
   const isEdit = state.mode === 'edit'
   const [name, setName] = useState(() => state.provider?.name || '')
   const [apiKey, setApiKey] = useState('')
+  const [displayName, setDisplayName] = useState(() => state.provider?.display_name || '')
+  const [icon, setIcon] = useState(() => state.provider?.icon || '')
+  const [supported, setSupported] = useState<string[]>(() => state.provider?.supported_services || [])
   const [touched, setTouched] = useState(false)
 
   const invalidName = !isApprovedProvider(name)
   const invalidApiKey = !isEdit && apiKey.trim().length === 0
+  const invalidDisplayName = displayName.trim().length === 0
 
-  const canSubmit = !invalidName && (isEdit ? apiKey.trim().length >= 0 : !invalidApiKey)
+  const canSubmit = !invalidName && !invalidDisplayName && (isEdit ? apiKey.trim().length >= 0 : !invalidApiKey)
+
+  const toggleService = (svc: string) => {
+    setSupported(prev => prev.includes(svc) ? prev.filter(s => s !== svc) : [...prev, svc])
+  }
 
   return (
     <Modal onClose={onClose} title={isEdit ? 'Edit Provider' : 'New Provider'}>
-  <form onSubmit={e => { e.preventDefault(); if (canSubmit) onSubmit({ name: name as typeof APPROVED_PROVIDER_IDENTIFIERS[number], api_key: apiKey }) }} className="flex-col gap-3" style={{ display:'flex' }}>
+  <form onSubmit={e => { e.preventDefault(); if (canSubmit) onSubmit({ name: name as typeof APPROVED_PROVIDER_IDENTIFIERS[number], api_key: apiKey, display_name: displayName.trim(), icon: icon.trim(), supported_services: supported }) }} className="flex-col gap-3" style={{ display:'flex' }}>
     <label className="flex-col gap-1" style={{ display:'flex' }}>
           <span>Identifier</span>
           <select value={name} onChange={e => setName(e.target.value)} onBlur={() => setTouched(true)} disabled={isEdit}>
@@ -178,11 +204,34 @@ function ProviderModal({ state, onClose, onSubmit, submitting, errorMessage }: P
           </select>
           {touched && invalidName && <FieldError>Choose an approved identifier</FieldError>}
         </label>
+    <label className="flex-col gap-1" style={{ display:'flex' }}>
+      <span>Display Name</span>
+      <input value={displayName} onChange={e => setDisplayName(e.target.value)} onBlur={() => setTouched(true)} />
+      {touched && invalidDisplayName && <FieldError>Display name required</FieldError>}
+    </label>
+    <label className="flex-col gap-1" style={{ display:'flex' }}>
+      <span>Icon URL</span>
+      <input value={icon} onChange={e => setIcon(e.target.value)} placeholder="https://..." />
+    </label>
   <label className="flex-col gap-1" style={{ display:'flex' }}>
           <span>API Key {isEdit && '(leave blank to keep existing)'}</span>
           <input type="password" value={apiKey} onChange={e => setApiKey(e.target.value)} onBlur={() => setTouched(true)} />
           {!isEdit && touched && invalidApiKey && <FieldError>API key required</FieldError>}
         </label>
+    <fieldset style={{ border:'1px solid var(--color-border)', borderRadius:'var(--radius-md)', padding:'var(--space-2)' }}>
+      <legend className="text-xs">Supported Services</legend>
+      <div className="flex flex-wrap gap-2">
+        {['stt','tts','llm','sts'].map(svc => {
+          const active = supported.includes(svc)
+          return (
+            <label key={svc} className={`model-chip ${active ? 'is-selected' : ''}`} style={{ fontSize:12 }}>
+              <input type="checkbox" checked={active} onChange={() => toggleService(svc)} />
+              <span>{svc}</span>
+            </label>
+          )
+        })}
+      </div>
+    </fieldset>
         {errorMessage && <div style={{ color: '#b91c1c', fontSize: 12 }}>{errorMessage}</div>}
         <div className="flex gap-2 justify-end">
           <button type="button" className="btn secondary" onClick={onClose} disabled={submitting}>Cancel</button>

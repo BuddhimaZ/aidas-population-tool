@@ -8,8 +8,15 @@ export type ApprovedProviderIdentifier = typeof APPROVED_PROVIDER_IDENTIFIERS[nu
 
 export interface PopulationProvider {
     _id: string
+    // canonical machine identifier
     name: ApprovedProviderIdentifier
+    // human friendly display name
+    display_name: string
+    // optional icon URL or identifier
+    icon?: string
     api_key: string
+    // services this provider supports
+    supported_services: PopulationModelType[]
     __v?: number
 }
 
