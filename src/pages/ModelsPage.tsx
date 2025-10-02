@@ -57,7 +57,7 @@ export default function ModelsPage() {
   return (
     <div className="page">
       <h2>Models</h2>
-      <div className="table-actions" style={{ gap: 12 }}>
+      <div className="table-actions gap-3" style={{ gap:12 }}>
         <button type="button" className="btn" onClick={() => setEditing({ mode: 'create' })}>New Model</button>
         <select value={filterType} onChange={e => setFilterType(e.target.value as PopulationModelType | '')} style={{ minWidth: 110 }}>
           <option value="">All Types</option>
@@ -70,28 +70,28 @@ export default function ModelsPage() {
         <input placeholder="Search name" value={search} onChange={e => setSearch(e.target.value)} style={{ maxWidth: 220 }} />
       </div>
       {(modelsQ.isLoading || providersQ.isLoading) && <div className="placeholder-box">Loading...</div>}
-      {(modelsQ.error || providersQ.error) && <div className="placeholder-box" style={{ color: '#b91c1c' }}>Error loading data</div>}
+      {(modelsQ.error || providersQ.error) && <div className="placeholder-box" style={{ color: 'var(--color-bg-danger)' }}>Error loading data</div>}
       {!modelsQ.isLoading && !modelsQ.error && (
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table className="table">
             <thead>
               <tr>
                 <Th>ID</Th>
                 <Th>Name</Th>
                 <Th>Type</Th>
                 <Th>Provider</Th>
-                <Th style={{ width: 140 }}>Actions</Th>
+                <Th style={{ width:140 }}>Actions</Th>
               </tr>
             </thead>
             <tbody>
               {filtered.map(m => (
-                <tr key={m._id} style={{ borderTop: '1px solid #e2e8f0' }}>
+                <tr key={m._id}>
                   <Td mono>{m._id}</Td>
                   <Td>{m.name}</Td>
-                  <Td><span className="badge">{m.type}</span></Td>
+                  <Td><span className="badge model-ref">{m.type}</span></Td>
                   <Td>{normalizeProviders(providersQ.data).find(p => p._id === m.provider)?.name || m.provider}</Td>
                   <Td>
-                    <div style={{ display: 'flex', gap: 6 }}>
+                    <div className="flex gap-2">
                       <button type="button" className="btn secondary" onClick={() => setEditing({ mode: 'edit', model: m })}>Edit</button>
                       <button type="button" className="btn danger" onClick={() => setConfirmDelete(m)} disabled={deleteMut.isPending}>Del</button>
                     </div>
@@ -136,12 +136,8 @@ export default function ModelsPage() {
   )
 }
 
-function Th({ children, ...rest }: React.HTMLAttributes<HTMLTableCellElement>) {
-  return <th style={{ textAlign: 'left', padding: '6px 8px', background: '#f1f5f9', fontSize: 12 }} {...rest}>{children}</th>
-}
-function Td({ children, mono, ...rest }: React.TdHTMLAttributes<HTMLTableCellElement> & { mono?: boolean }) {
-  return <td {...rest} style={{ padding: '6px 8px', fontFamily: mono ? 'ui-monospace, monospace' : undefined, fontSize: 12, verticalAlign: 'top', ...(rest.style||{}) }}>{children}</td>
-}
+function Th({ children, ...rest }: React.HTMLAttributes<HTMLTableCellElement>) { return <th {...rest}>{children}</th> }
+function Td({ children, mono, ...rest }: React.TdHTMLAttributes<HTMLTableCellElement> & { mono?: boolean }) { return <td {...rest} className={mono ? 'td-mono' : undefined}>{children}</td> }
 
 interface ModelModalProps {
   state: EditingState
@@ -164,27 +160,27 @@ function ModelModal({ state, providers, onClose, onSubmit, submitting, errorMess
 
   return (
     <Modal onClose={onClose} title={isEdit ? 'Edit Model' : 'New Model'}>
-      <form onSubmit={e => { e.preventDefault(); if (canSubmit) onSubmit({ provider, name: name.trim(), type }) }} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <form onSubmit={e => { e.preventDefault(); if (canSubmit) onSubmit({ provider, name: name.trim(), type }) }} className="flex-col gap-3" style={{ display:'flex' }}>
+        <label className="flex-col gap-1" style={{ display:'flex' }}>
           <span>Provider</span>
           <select value={provider} onChange={e => setProvider(e.target.value)} onBlur={() => setTouched(true)} disabled={isEdit}>
             <option value="">-- select provider --</option>
             {providers.map(p => <option key={p._id} value={p._id}>{p.name}</option>)}
           </select>
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+  <label className="flex-col gap-1" style={{ display:'flex' }}>
           <span>Name</span>
           <input value={name} onChange={e => setName(e.target.value)} onBlur={() => setTouched(true)} />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+  <label className="flex-col gap-1" style={{ display:'flex' }}>
             <span>Type</span>
             <select value={type} onChange={e => setType(e.target.value as PopulationModelType)}>
               {MODEL_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
             </select>
         </label>
         {touched && invalid && <FieldError>All fields required</FieldError>}
-        {errorMessage && <div style={{ color: '#b91c1c', fontSize: 12 }}>{errorMessage}</div>}
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+        {errorMessage && <div style={{ color: 'var(--color-bg-danger)', fontSize: 12 }}>{errorMessage}</div>}
+        <div className="flex gap-2 justify-end">
           <button type="button" className="btn secondary" onClick={onClose} disabled={submitting}>Cancel</button>
           <button type="submit" className="btn" disabled={!canSubmit || submitting}>{submitting ? 'Saving…' : 'Save'}</button>
         </div>
@@ -205,9 +201,9 @@ function ConfirmDeleteModal({ entityName, onCancel, onConfirm, pending, message,
   return (
     <Modal onClose={onCancel} title="Confirm Delete">
       <p style={{ marginTop: 0 }}>Delete {entityName}? This cannot be undone.</p>
-      {message && <p style={{ fontSize: 12, color: '#475569' }}>{message}</p>}
-      {errorMessage && <div style={{ color: '#b91c1c', fontSize: 12 }}>{errorMessage}</div>}
-      <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 12 }}>
+      {message && <p className="text-sm text-muted">{message}</p>}
+      {errorMessage && <div style={{ color: 'var(--color-bg-danger)', fontSize: 12 }}>{errorMessage}</div>}
+      <div className="flex gap-2 justify-end mt-3">
         <button type="button" className="btn secondary" onClick={onCancel} disabled={pending}>Cancel</button>
         <button type="button" className="btn danger" onClick={onConfirm} disabled={pending}>{pending ? 'Deleting…' : 'Delete'}</button>
       </div>
@@ -215,16 +211,16 @@ function ConfirmDeleteModal({ entityName, onCancel, onConfirm, pending, message,
   )
 }
 
-function FieldError({ children }: { children: React.ReactNode }) { return <div style={{ color: '#b91c1c', fontSize: 11 }}>{children}</div> }
+function FieldError({ children }: { children: React.ReactNode }) { return <div style={{ color: 'var(--color-bg-danger)', fontSize: 11 }}>{children}</div> }
 
 interface ModalProps { title: string; onClose: () => void; children: React.ReactNode }
 function Modal({ title, onClose, children }: ModalProps) {
   return (
-    <div style={modalOverlayStyle}>
-      <dialog open style={modalStyle}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-          <h3 style={{ margin: 0, fontSize: 16 }}>{title}</h3>
-          <button type="button" onClick={onClose} className="btn secondary" style={{ padding: '2px 8px' }}>×</button>
+    <div className="modal-overlay">
+      <dialog open className="modal-dialog" style={{ minWidth:420, maxWidth:580 }}>
+        <div className="modal-header">
+          <h3 style={{ margin:0, fontSize:'var(--font-size-lg)' }}>{title}</h3>
+          <button type="button" onClick={onClose} className="btn secondary" style={{ padding:'2px 8px' }}>×</button>
         </div>
         {children}
       </dialog>
@@ -232,8 +228,7 @@ function Modal({ title, onClose, children }: ModalProps) {
   )
 }
 
-const modalOverlayStyle: React.CSSProperties = { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: 80, zIndex: 50 }
-const modalStyle: React.CSSProperties = { background: '#fff', padding: 20, borderRadius: 8, minWidth: 420, maxWidth: 580, boxShadow: '0 4px 16px rgba(0,0,0,0.15)' }
+// Legacy inline modal style objects removed in favor of themed classes
 
 // Helpers to normalize provider response (array or envelope) to array
 function isProviderLike(val: unknown): val is PopulationProvider {

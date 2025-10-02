@@ -179,21 +179,21 @@ export default function BulkVoicesPage() {
   return (
     <div className="page">
       <h2>Bulk Voices</h2>
-  <p style={{ fontSize: 12, color: '#475569' }}>Paste CSV (name,value) or JSON array (name & value). Value blank -&gt; auto slug. Alt+ArrowUp/Down navigates.</p>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-end', marginBottom: 12 }}>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1, minWidth: 320 }}>
+  <p className="text-sm text-muted">Paste CSV (name,value) or JSON array (name & value). Value blank -&gt; auto slug. Alt+ArrowUp/Down navigates.</p>
+      <div className="flex flex-wrap items-end gap-4 mb-3">
+        <label className="flex-col gap-1" style={{ display:'flex', flex:1, minWidth:320 }}>
           <span>Input</span>
           <textarea value={rawInput} onChange={e => setRawInput(e.target.value)} rows={6} placeholder={'voice name,value (optional)\nvoice two,'} />
         </label>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="flex-col gap-2" style={{ display:'flex' }}>
           <button type="button" className="btn" onClick={parseInput} disabled={!rawInput.trim()}>Parse</button>
           <button type="button" className="btn secondary" onClick={() => { setRawInput(''); setRows([]); setResults([]) }} disabled={!rawInput && rows.length===0}>Clear</button>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <div className="flex-col gap-1" style={{ display:'flex' }}>
           <span>Concurrency</span>
-          <input type="number" min={1} max={20} value={concurrency} onChange={e => setConcurrency(Math.max(1, Math.min(20, Number(e.target.value))))} style={{ width: 90 }} />
+          <input type="number" min={1} max={20} value={concurrency} onChange={e => setConcurrency(Math.max(1, Math.min(20, Number(e.target.value))))} style={{ width:90 }} />
         </div>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <label className="flex-col gap-1" style={{ display:'flex' }}>
           <span>Default Active</span>
           <select value={activeDefault ? 'true' : 'false'} onChange={e => setActiveDefault(e.target.value === 'true')}>
             <option value="true">Active</option>
@@ -201,68 +201,51 @@ export default function BulkVoicesPage() {
           </select>
         </label>
       </div>
-      {parsingError && <div style={{ color: '#b91c1c', fontSize: 12 }}>{parsingError}</div>}
+      {parsingError && <div className="text-sm" style={{ color:'var(--color-bg-danger)' }}>{parsingError}</div>}
 
-      <fieldset style={{ border: '1px solid #e2e8f0', padding: 10, borderRadius: 6, marginTop: 8 }}>
-        <legend style={{ fontSize: 12, padding: '0 6px' }}>Models (TTS / STS)</legend>
-        {modelsQ.isLoading && <p style={{ fontSize: 12 }}>Loading models…</p>}
-        {!modelsQ.isLoading && voiceCapableModels.length === 0 && <p style={{ fontSize: 12 }}>No TTS/STS models available.</p>}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, maxHeight: 140, overflow: 'auto' }}>
+      <fieldset style={{ border:'1px solid var(--color-border)', padding:10, borderRadius:'var(--radius-md)', marginTop:8 }}>
+        <legend className="text-sm">Models (TTS / STS)</legend>
+        {modelsQ.isLoading && <p className="text-sm">Loading models…</p>}
+        {!modelsQ.isLoading && voiceCapableModels.length === 0 && <p className="text-sm">No TTS/STS models available.</p>}
+        <div className="flex flex-wrap gap-2" style={{ maxHeight:140, overflow:'auto' }}>
           {voiceCapableModels.map(m => {
             const checked = selectedModelIds.includes(m._id)
-            const bg = checked ? '#1e40af' : '#f1f5f9'
-            const color = checked ? '#fff' : '#0f172a'
             return (
-              <label
-                key={m._id}
-                style={{
-                  fontSize: 11,
-                  display: 'flex',
-                  gap: 6,
-                  alignItems: 'center',
-                  background: bg,
-                  color,
-                  padding: '4px 8px',
-                  borderRadius: 6,
-                  cursor: 'pointer',
-                  border: checked ? '1px solid #1e3a8a' : '1px solid #cbd5e1',
-                  boxShadow: checked ? '0 0 0 1px #1e3a8a inset' : 'none'
-                }}
-              >
+              <label key={m._id} className={`model-chip ${checked ? 'is-selected' : ''}`} style={{ fontSize:11 }}>
                 <input
                   type="checkbox"
                   checked={checked}
                   onChange={e => {
                     setSelectedModelIds(ids => e.target.checked ? [...ids, m._id] : ids.filter(id => id !== m._id))
                   }}
-                  style={{ margin: 0 }}
+                  style={{ margin:0 }}
                 />
-                <span style={{ fontWeight: 500 }}>{m.name}</span>
-                <em style={{ fontStyle: 'normal', color: checked ? 'rgba(255,255,255,0.85)' : '#475569' }}>({m.type})</em>
+                <span style={{ fontWeight:500 }}>{m.name}</span>
+                <em style={{ fontStyle:'normal' }}>({m.type})</em>
               </label>
             )
           })}
         </div>
-        <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
+        <div className="flex gap-2 mt-2 items-center">
           <button type="button" className="btn secondary" disabled={!selectedModelIds.length} onClick={applyModelsToAll}>Apply selection to all rows</button>
-          <span style={{ fontSize: 11, color: selectedModelIds.length ? '#334155' : '#64748b' }}>Selected: {selectedModelIds.length}</span>
+          <span className="text-xs" style={{ color: selectedModelIds.length ? 'var(--color-text)' : 'var(--color-text-muted)' }}>Selected: {selectedModelIds.length}</span>
         </div>
       </fieldset>
 
       {rows.length > 0 && (
-        <div style={{ marginTop: 16 }}>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
+        <div className="mt-3">
+          <div className="flex flex-wrap items-center gap-3 mb-2">
             <button type="button" className="btn secondary" onClick={() => toggleAll(true)}>Select All</button>
             <button type="button" className="btn secondary" onClick={() => toggleAll(false)}>Select None</button>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
+            <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={showOnlyIncluded} onChange={e => setShowOnlyIncluded(e.target.checked)} /> Show only included
             </label>
-            <span style={{ fontSize: 12, color: summary.errors ? '#b91c1c' : '#15803d' }}>Errors: {summary.errors} Warnings: {summary.warnings}</span>
-            <span style={{ fontSize: 12 }}>Included: {includedRows.length} / {rows.length}</span>
+            <span className="text-sm" style={{ color: summary.errors ? 'var(--color-bg-danger)' : 'var(--color-bg-success)' }}>Errors: {summary.errors} Warnings: {summary.warnings}</span>
+            <span className="text-sm">Included: {includedRows.length} / {rows.length}</span>
             <button type="button" className="btn" disabled={!canSubmit} onClick={startSubmit}>{submitting ? 'Submitting…' : 'Submit Batch'}</button>
           </div>
-          <div style={{ maxHeight: 360, overflow: 'auto', border: '1px solid #e2e8f0', borderRadius: 6 }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <div style={{ maxHeight:360, overflow:'auto', border:'1px solid var(--color-border)', borderRadius:'var(--radius-md)' }}>
+            <table className="table">
               <thead>
                 <tr>
                   <Th style={{ width: 40 }}>Inc</Th>
@@ -278,14 +261,14 @@ export default function BulkVoicesPage() {
                 {rows.filter(r => !showOnlyIncluded || r.include).map((r, idx) => {
                   const rowIssues = validationIssues.filter(i => i.rowIndex === idx)
                   return (
-                    <tr key={r.tempId} style={{ borderTop: '1px solid #e2e8f0', background: r.include ? '#fff' : '#f1f5f9' }}>
+                    <tr key={r.tempId} className={r.include ? '' : 'row-disabled'}>
                       <Td>
                         <input type="checkbox" checked={r.include} onChange={e => updateRow(r.tempId, { include: e.target.checked })} data-rowid={r.tempId} />
                       </Td>
                       <Td mono>{idx + 1}</Td>
                       <Td>
                         <input
-                          style={{ width: '100%' }}
+                          style={{ width:'100%' }}
                           value={r.name}
                           data-rowid={r.tempId}
                           onChange={e => updateRow(r.tempId, { name: e.target.value })}
@@ -293,7 +276,7 @@ export default function BulkVoicesPage() {
                       </Td>
                       <Td>
                         <input
-                          style={{ width: '100%' }}
+                          style={{ width:'100%' }}
                           value={r.value}
                           data-rowid={r.tempId}
                           onChange={e => updateRow(r.tempId, { value: e.target.value })}
@@ -306,12 +289,13 @@ export default function BulkVoicesPage() {
                         </select>
                       </Td>
                       <Td>
-                        <small style={{ fontSize: 11 }}>{r.supportedModelIds.length} models</small>
+                        <small className="text-xs">{r.supportedModelIds.length} models</small>
                       </Td>
                       <Td>
-                        {rowIssues.map(issue => (
-                          <span key={issue.code} className="badge" style={{ background: issue.severity === 'warn' ? '#f59e0b' : '#b91c1c' }}>{issue.field}:{issue.code}</span>
-                        ))}
+                        {rowIssues.map(issue => {
+                          const cls = issue.severity === 'warn' ? 'badge warn' : 'badge danger'
+                          return <span key={issue.code} className={cls}>{issue.field}:{issue.code}</span>
+                        })}
                       </Td>
                     </tr>
                   )
@@ -333,13 +317,9 @@ export default function BulkVoicesPage() {
   )
 }
 
-function Th({ children, ...rest }: React.HTMLAttributes<HTMLTableCellElement>) {
-  return <th style={{ textAlign: 'left', padding: '6px 8px', background: '#f1f5f9', fontSize: 12 }} {...rest}>{children}</th>
-}
+function Th({ children, ...rest }: React.HTMLAttributes<HTMLTableCellElement>) { return <th {...rest}>{children}</th> }
 interface TdProps extends React.TdHTMLAttributes<HTMLTableCellElement> { mono?: boolean }
-function Td({ children, mono, ...rest }: TdProps) {
-  return <td {...rest} style={{ padding: '6px 8px', fontFamily: mono ? 'ui-monospace, monospace' : undefined, fontSize: 12, verticalAlign: 'top', ...(rest.style || {}) }}>{children}</td>
-}
+function Td({ children, mono, ...rest }: TdProps) { return <td {...rest} className={mono ? 'td-mono' : undefined}>{children}</td> }
 
 const extractMessage = (reason: unknown): string => {
   if (typeof reason === 'string') return reason

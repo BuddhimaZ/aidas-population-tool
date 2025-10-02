@@ -1,29 +1,17 @@
-.app-shell { display: flex; min-height: 100vh; font-family: system-ui, sans-serif; }
-.sidebar { width: 220px; background:#1e293b; color:#fff; padding:16px; box-sizing:border-box; }
-.sidebar .logo { font-size:16px; margin:0 0 12px; }
-.sidebar ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:4px; }
-.sidebar a { color:#cbd5e1; text-decoration:none; display:block; padding:6px 8px; border-radius:4px; font-size:14px; }
-.sidebar a.active { background:#334155; color:#fff; }
-.sidebar a:hover { background:#475569; color:#fff; }
-.sidebar .sep { height:1px; background:#334155; margin:6px 0; }
-.main { flex:1; padding:20px; box-sizing:border-box; overflow:auto; }
+.app-shell { display: flex; min-height: 100vh; font-family: var(--font-family-base); }
+.sidebar { width: 220px; background: var(--color-bg-sidebar); color: var(--color-text-inverse); padding: var(--space-4); box-sizing:border-box; }
+.sidebar .logo { font-size: var(--font-size-lg); margin:0 0 var(--space-3); }
+.sidebar ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:var(--space-1); }
+.sidebar a { color: var(--color-text-secondary); text-decoration:none; display:block; padding:6px 8px; border-radius: var(--radius-sm); font-size: var(--font-size-base); }
+.sidebar a.active { background: var(--color-bg-sidebar-active); color: var(--color-text-inverse); }
+.sidebar a:hover { background: var(--color-bg-sidebar-hover); color: var(--color-text-inverse); }
+.sidebar .sep { height:1px; background: var(--color-bg-sidebar-active); margin:6px 0; }
+.main { flex:1; padding: var(--space-5); box-sizing:border-box; overflow:auto; }
 .page { max-width:1300px; margin:0 auto; }
-.page h2 { margin-top:0; }
-.placeholder-box { padding:24px; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:6px; }
-.table-actions { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+.page h2 { margin-top:0; font-size: var(--font-size-xl); }
 button { cursor:pointer; }
-.btn { background:#1e40af; border:none; color:#fff; padding:6px 12px; border-radius:4px; font-size:14px; }
-.btn.secondary { background:#475569; }
-.btn.danger { background:#b91c1c; }
-input, select, textarea { font:inherit; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; }
-.badge { display:inline-block; background:#334155; color:#fff; padding:2px 6px; border-radius:12px; font-size:11px; margin-right:4px; }
-.status-bar { font-size:12px; margin-top:8px; color:#475569; }
-/* Modal readability adjustments */
-dialog { color: #0f172a; }
-dialog h3 { color:#0f172a; }
-dialog label span, dialog legend { color:#0f172a; }
-dialog input, dialog select, dialog textarea { background:#fff; color:#0f172a; }
-dialog .btn.secondary { background:#64748b; }
-dialog .btn { box-shadow:none; }
-/* Ensure fieldset content readable */
-dialog fieldset { background:#f8fafc; }
+/* Dialog adjustments now rely on .dialog-surface class injected if desired */
+dialog { color: var(--color-text-primary); }
+dialog h3 { color: var(--color-text-primary); }
+dialog label span, dialog legend { color: var(--color-text-primary); }
+dialog fieldset { background: var(--color-bg-surface-alt); }

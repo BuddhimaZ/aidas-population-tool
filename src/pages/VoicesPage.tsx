@@ -48,9 +48,9 @@ export default function VoicesPage() {
   return (
     <div className="page">
       <h2>Voices</h2>
-      <div className="table-actions" style={{ gap: 12 }}>
+      <div className="table-actions gap-3" style={{ gap:12 }}>
         <button type="button" className="btn" onClick={() => setEditing({ mode: 'create' })}>New Voice</button>
-  <select value={filterActive} onChange={e => setFilterActive(e.target.value as 'all' | 'active' | 'inactive')} style={{ minWidth: 120 }}>
+        <select value={filterActive} onChange={e => setFilterActive(e.target.value as 'all' | 'active' | 'inactive')} style={{ minWidth: 120 }}>
           <option value="all">All</option>
           <option value="active">Active</option>
           <option value="inactive">Inactive</option>
@@ -62,10 +62,10 @@ export default function VoicesPage() {
         <input placeholder="Search name/value" value={search} onChange={e => setSearch(e.target.value)} style={{ maxWidth: 240 }} />
       </div>
       {(voicesQ.isLoading || modelsQ.isLoading || providersQ.isLoading) && <div className="placeholder-box">Loading…</div>}
-      {(voicesQ.error || modelsQ.error || providersQ.error) && <div className="placeholder-box" style={{ color: '#b91c1c' }}>Error loading data</div>}
+      {(voicesQ.error || modelsQ.error || providersQ.error) && <div className="placeholder-box" style={{ color: 'var(--color-bg-danger)' }}>Error loading data</div>}
       {!voicesQ.isLoading && !voicesQ.error && (
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table className="table">
             <thead>
               <tr>
                 <Th>ID</Th>
@@ -74,7 +74,7 @@ export default function VoicesPage() {
                 <Th>Provider</Th>
                 <Th>Models</Th>
                 <Th>Active</Th>
-                <Th style={{ width: 140 }}>Actions</Th>
+                <Th style={{ width:140 }}>Actions</Th>
               </tr>
             </thead>
             <tbody>
@@ -82,15 +82,15 @@ export default function VoicesPage() {
                 const providerId = voiceProvider(v)
                 const providerName = normalizedProviders.find(p => p._id === providerId)?.name || providerId || '—'
                 return (
-                  <tr key={v._id} style={{ borderTop: '1px solid #e2e8f0' }}>
+                  <tr key={v._id}>
                     <Td mono>{v._id}</Td>
                     <Td>{v.name}</Td>
                     <Td mono>{v.value}</Td>
                     <Td>{providerName}</Td>
-                    <Td>{v.supported_models.map(id => <span key={id} className="badge" style={{ background:'#6366f1' }}>{modelMap.get(id)?.name || id}</span>)}</Td>
+                    <Td>{v.supported_models.map(id => <span key={id} className="badge model-ref">{modelMap.get(id)?.name || id}</span>)}</Td>
                     <Td>{v.is_active ? 'Yes' : 'No'}</Td>
                     <Td>
-                      <div style={{ display: 'flex', gap: 6 }}>
+                      <div className="flex gap-2">
                         <button type="button" className="btn secondary" onClick={() => setEditing({ mode: 'edit', voice: v })}>Edit</button>
                         <button type="button" className="btn danger" onClick={() => setConfirmDelete(v)} disabled={deleteMut.isPending}>Del</button>
                       </div>
@@ -99,7 +99,7 @@ export default function VoicesPage() {
                 )
               })}
               {!filtered.length && (
-                <tr><td colSpan={7} style={{ padding: '12px 8px', fontSize: 12 }}><em>No voices</em></td></tr>
+                <tr><td colSpan={7}><em>No voices</em></td></tr>
               )}
             </tbody>
           </table>
@@ -137,12 +137,8 @@ export default function VoicesPage() {
   )
 }
 
-function Th({ children, ...rest }: React.HTMLAttributes<HTMLTableCellElement>) {
-  return <th style={{ textAlign: 'left', padding: '6px 8px', background: '#f1f5f9', fontSize: 12 }} {...rest}>{children}</th>
-}
-function Td({ children, mono, ...rest }: React.HTMLAttributes<HTMLTableCellElement> & { mono?: boolean }) {
-  return <td style={{ padding: '6px 8px', fontFamily: mono ? 'ui-monospace, monospace' : undefined, fontSize: 12, verticalAlign: 'top' }} {...rest}>{children}</td>
-}
+function Th({ children, ...rest }: React.HTMLAttributes<HTMLTableCellElement>) { return <th {...rest}>{children}</th> }
+function Td({ children, mono, ...rest }: React.HTMLAttributes<HTMLTableCellElement> & { mono?: boolean }) { return <td {...rest} className={mono ? 'td-mono' : undefined}>{children}</td> }
 
 interface VoiceModalProps {
   state: EditingState
@@ -182,35 +178,35 @@ function VoiceModal({ state, models, providers, onClose, onSubmit, submitting, e
 
   return (
     <Modal onClose={onClose} title={isEdit ? 'Edit Voice' : 'New Voice'}>
-      <form onSubmit={e => { e.preventDefault(); if (canSubmit) onSubmit({ supported_models: selectedModelIds, name: name.trim(), value: value.trim(), is_active: isActive }) }} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <form onSubmit={e => { e.preventDefault(); if (canSubmit) onSubmit({ supported_models: selectedModelIds, name: name.trim(), value: value.trim(), is_active: isActive }) }} className="flex-col gap-3" style={{ display:'flex' }}>
+        <label className="flex-col gap-1" style={{ display:'flex' }}>
           <span>Provider</span>
           <select value={providerId} onChange={e => { setProviderId(e.target.value); setSelectedModelIds([]) }} onBlur={() => setTouched(true)} disabled={isEdit}>
             <option value="">-- select provider --</option>
             {providers.map(p => <option key={p._id} value={p._id}>{p.name}</option>)}
           </select>
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+  <label className="flex-col gap-1" style={{ display:'flex' }}>
           <span>Name</span>
           <input value={name} onChange={e => { setName(e.target.value); if (autoSlug) setValue(slugifyVoiceValue(e.target.value)) }} onBlur={() => setTouched(true)} />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+  <label className="flex-col gap-1" style={{ display:'flex' }}>
           <span>Value (slug)</span>
           <input value={value} onChange={e => { setValue(e.target.value); setAutoSlug(false) }} onBlur={() => setTouched(true)} />
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14 }}>
+  <label style={{ fontSize:14 }} className="flex items-center gap-2">
           <input type="checkbox" checked={isActive} onChange={e => setIsActive(e.target.checked)} /> Active
         </label>
-        <fieldset style={{ border: '1px solid #e2e8f0', borderRadius: 6, padding: 8 }}>
-          <legend style={{ fontSize: 12 }}>Supported Models (TTS/STS)</legend>
-          {!providerId && <p style={{ fontSize: 12, margin: 0 }}>Select a provider first.</p>}
-          {providerId && providerModels.length === 0 && <p style={{ fontSize: 12, margin: 0 }}>No TTS/STS models for this provider.</p>}
+        <fieldset style={{ border:'1px solid var(--color-border)', borderRadius:'var(--radius-md)', padding:'var(--space-2)' }}>
+          <legend className="text-sm">Supported Models (TTS/STS)</legend>
+          {!providerId && <p className="text-sm" style={{ margin:0 }}>Select a provider first.</p>}
+          {providerId && providerModels.length === 0 && <p className="text-sm" style={{ margin:0 }}>No TTS/STS models for this provider.</p>}
           {providerModels.length > 0 && (
-            <div style={{ maxHeight: 160, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(160px,1fr))', gap: 4 }}>
+            <div style={{ maxHeight:160, overflowY:'auto', display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))', gap:4 }}>
               {providerModels.map(m => {
                 const checked = selectedModelIds.includes(m._id)
                 return (
-                  <label key={m._id} style={{ display: 'flex', gap: 4, fontSize: 12, alignItems: 'center', background: checked ? '#e0f2fe' : '#f1f5f9', padding: '4px 6px', borderRadius: 4 }}>
+                  <label key={m._id} className={`model-chip ${checked ? 'is-selected' : ''}`} style={{ fontSize:12 }}>
                     <input type="checkbox" checked={checked} onChange={() => toggleModel(m._id)} />
                     <span>{m.name}</span>
                   </label>
@@ -220,8 +216,8 @@ function VoiceModal({ state, models, providers, onClose, onSubmit, submitting, e
           )}
         </fieldset>
         {touched && invalid && <FieldError>All fields & at least one model required</FieldError>}
-        {errorMessage && <div style={{ color: '#b91c1c', fontSize: 12 }}>{errorMessage}</div>}
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+        {errorMessage && <div style={{ color: 'var(--color-bg-danger)', fontSize: 12 }}>{errorMessage}</div>}
+        <div className="flex gap-2 justify-end">
           <button type="button" className="btn secondary" onClick={onClose} disabled={submitting}>Cancel</button>
           <button type="submit" className="btn" disabled={!canSubmit || submitting}>{submitting ? 'Saving…' : 'Save'}</button>
         </div>
@@ -235,9 +231,9 @@ function ConfirmDeleteModal({ entityName, onCancel, onConfirm, pending, message,
   return (
     <Modal onClose={onCancel} title="Confirm Delete">
       <p style={{ marginTop: 0 }}>Delete {entityName}? This cannot be undone.</p>
-      {message && <p style={{ fontSize: 12, color: '#475569' }}>{message}</p>}
-      {errorMessage && <div style={{ color: '#b91c1c', fontSize: 12 }}>{errorMessage}</div>}
-      <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 12 }}>
+      {message && <p className="text-sm text-muted">{message}</p>}
+      {errorMessage && <div style={{ color: 'var(--color-bg-danger)', fontSize: 12 }}>{errorMessage}</div>}
+      <div className="flex gap-2 justify-end mt-3">
         <button type="button" className="btn secondary" onClick={onCancel} disabled={pending}>Cancel</button>
         <button type="button" className="btn danger" onClick={onConfirm} disabled={pending}>{pending ? 'Deleting…' : 'Delete'}</button>
       </div>
@@ -245,16 +241,16 @@ function ConfirmDeleteModal({ entityName, onCancel, onConfirm, pending, message,
   )
 }
 
-function FieldError({ children }: { children: React.ReactNode }) { return <div style={{ color: '#b91c1c', fontSize: 11 }}>{children}</div> }
+function FieldError({ children }: { children: React.ReactNode }) { return <div style={{ color: 'var(--color-bg-danger)', fontSize: 11 }}>{children}</div> }
 
 interface ModalProps { title: string; onClose: () => void; children: React.ReactNode }
 function Modal({ title, onClose, children }: ModalProps) {
   return (
-    <div style={modalOverlayStyle}>
-      <dialog open style={modalStyle}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-          <h3 style={{ margin: 0, fontSize: 16 }}>{title}</h3>
-          <button type="button" onClick={onClose} className="btn secondary" style={{ padding: '2px 8px' }}>×</button>
+    <div className="modal-overlay">
+      <dialog open className="modal-dialog large">
+        <div className="modal-header">
+          <h3 style={{ margin:0, fontSize:'var(--font-size-lg)' }}>{title}</h3>
+          <button type="button" onClick={onClose} className="btn secondary" style={{ padding:'2px 8px' }}>×</button>
         </div>
         {children}
       </dialog>
@@ -262,8 +258,7 @@ function Modal({ title, onClose, children }: ModalProps) {
   )
 }
 
-const modalOverlayStyle: React.CSSProperties = { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: 80, zIndex: 50 }
-const modalStyle: React.CSSProperties = { background: '#fff', padding: 20, borderRadius: 8, minWidth: 520, maxWidth: 740, boxShadow: '0 4px 16px rgba(0,0,0,0.15)' }
+// Legacy modal style objects removed in favor of themed classes
 
 // Normalization helpers (defensive against envelope responses)
 function normalizeModels(raw: unknown): PopulationModel[] {
