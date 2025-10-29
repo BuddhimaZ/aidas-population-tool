@@ -1,7 +1,7 @@
 // Global domain types & bulk operation row shapes
 
 export const APPROVED_PROVIDER_IDENTIFIERS = [
-    'anthropic', 'assemblyai', 'async', 'aws_bedrock', 'aws_nova_sonic', 'aws_polly', 'aws_transcribe', 'azure', 'cartesia', 'cerebras', 'deepgram', 'deepseek', 'elevenlabs', 'fal', 'fireworksai', 'fishaudio', 'gemini_multimodel_live', 'gladia', 'google', 'google_gemini', 'google_vertexai', 'grok', 'groq', 'inworld', 'lmnt', 'minimax', 'neuphonic', 'nvidia_nim', 'nvidia_riva', 'ollama', 'openai', 'openai_realtime', 'openai_realtime_beta', 'openpipe', 'openrouter', 'perplexity', 'piper', 'playht', 'qwen', 'rime', 'sarvamai', 'sambanova', 'soniox', 'speechmatics', 'togetherai', 'ultravox', 'whisper', 'xtts'
+    'anthropic', 'assemblyai', 'async', 'aws_bedrock', 'aws_nova_sonic', 'aws_polly', 'aws_transcribe', 'azure', 'cartesia', 'cerebras', 'deepgram', 'deepgram_flux', 'deepseek', 'elevenlabs', 'fal', 'fireworksai', 'fishaudio', 'gemini_multimodel_live', 'gladia', 'google', 'google_gemini', 'google_vertexai', 'grok', 'groq', 'inworld', 'lmnt', 'minimax', 'neuphonic', 'nvidia_nim', 'nvidia_riva', 'ollama', 'openai', 'openai_realtime', 'openai_realtime_beta', 'openpipe', 'openrouter', 'perplexity', 'piper', 'playht', 'qwen', 'rime', 'sarvamai', 'sambanova', 'soniox', 'speechmatics', 'togetherai', 'ultravox', 'whisper', 'xtts'
 ] as const
 
 export type ApprovedProviderIdentifier = typeof APPROVED_PROVIDER_IDENTIFIERS[number]
